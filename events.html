@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Svu City Events - All Events</title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+	<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top" id="siteNavbar">
+	<div class="container">
+		<a class="navbar-brand" href="index.html">Svu City Events</a>
+		<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+			<span class="navbar-toggler-icon"></span>
+		</button>
+		<div class="collapse navbar-collapse" id="mainNavbar">
+			<ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+				<li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+				<li class="nav-item"><a class="nav-link active" href="events.html">Events</a></li>
+				<li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+				<li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+			</ul>
+			<button class="btn btn-outline-light ms-lg-3 theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode" aria-pressed="true">
+				<i class="bi bi-moon-stars-fill me-2" id="themeToggleIcon"></i>
+				<span id="themeToggleText">Dark</span>
+			</button>
+		</div>
+	</div>
+</nav>
+
+<main class="content-wrap">
+	<div class="container">
+
+		<!-- Hero -->
+		<section class="mb-4">
+			<div class="p-4 rounded-4 border hero-surface">
+				<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+					<div>
+						<p class="text-uppercase small fw-semibold text-info mb-2">Explore</p>
+						<h1 class="h3 mb-1">All Events</h1>
+						<p class="text-secondary mb-0">Search and filter local events by category or date</p>
+						<p class="small mb-0 mt-2">
+							<span class="badge text-bg-info" id="activeFilterLabel">All Events</span>
+						</p>
+					</div>
+					<span class="badge text-bg-secondary px-3 py-2" id="eventCount">0 event(s)</span>
+				</div>
+			</div>
+		</section>
+
+		<!-- Search / Filter -->
+		<section class="mb-4">
+			<div class="card border-0 shadow-sm p-3">
+				<div class="row g-2 align-items-end">
+					<div class="col-md-6 col-lg-7">
+						<label for="searchInput" class="form-label mb-1">Search</label>
+						<input type="search" id="searchInput" class="form-control" placeholder="Search title, location, category...">
+					</div>
+					<div class="col-md-4 col-lg-3">
+						<label for="filterSelect" class="form-label mb-1">Filter</label>
+						<select id="filterSelect" class="form-select">
+							<option value="all">All Events</option>
+							<option value="newest">Date: Newest First</option>
+							<option value="oldest">Date: Oldest First</option>
+							<option value="upcoming">Date: Upcoming First</option>
+							<optgroup label="Categories">
+								<option value="Culture">Culture</option>
+								<option value="Sports">Sports</option>
+								<option value="Music">Music</option>
+								<option value="Family">Family</option>
+								<option value="Food">Food</option>
+								<option value="Community">Community</option>
+							</optgroup>
+						</select>
+					</div>
+					<div class="col-md-2 col-lg-2 d-grid gap-2">
+						<button type="button" class="btn btn-info" id="applyBtn">Apply</button>
+						<button type="button" class="btn btn-outline-secondary" id="resetBtn">Reset</button>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Events Grid -->
+		<section class="mb-4">
+			<div class="row g-4" id="eventsGrid">
+				<!-- Populated by JS -->
+			</div>
+		</section>
+
+	</div>
+</main>
+
+<footer class="site-footer border-top mt-auto py-4">
+	<div class="container">
+		<div class="row g-3 align-items-center">
+			<div class="col-md-7 text-light">
+				<h6 class="mb-1">SVU Events Directory</h6>
+				<p class="mb-0 text-secondary">Contact: info@svuevents.com | +963 999 888 777</p>
+			</div>
+			<div class="col-md-5 text-md-end text-secondary">
+				<small>&copy; 2026 SVU Events Directory. All rights reserved</small>
+			</div>
+		</div>
+	</div>
+</footer>
+
+<button type="button" class="btn btn-info scroll-top-btn" id="scrollTopButton" aria-label="Scroll to top" hidden>
+	<i class="bi bi-arrow-up-short" aria-hidden="true"></i>
+</button>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="assets/js/main.js"></script>
+<script>
+/* --- Events page: search, filter, render --- */
+(function () {
+	var grid          = document.getElementById('eventsGrid');
+	var searchInput   = document.getElementById('searchInput');
+	var filterSelect  = document.getElementById('filterSelect');
+	var applyBtn      = document.getElementById('applyBtn');
+	var resetBtn      = document.getElementById('resetBtn');
+	var countBadge    = document.getElementById('eventCount');
+	var labelBadge    = document.getElementById('activeFilterLabel');
+
+	var categories = ['Culture', 'Sports', 'Music', 'Family', 'Food', 'Community'];
+	var today = new Date(); today.setHours(0, 0, 0, 0);
+
+	/* Read initial URL params */
+	var params = new URLSearchParams(window.location.search);
+	var initSearch = params.get('search') || '';
+	var initFilter = params.get('filter') || 'all';
+
+	if (searchInput)  searchInput.value  = initSearch;
+	if (filterSelect) filterSelect.value = initFilter;
+
+	function getFilterLabel(f) {
+		var map = {
+			'all': 'All Events',
+			'newest': 'Date: Newest First',
+			'oldest': 'Date: Oldest First',
+			'upcoming': 'Date: Upcoming First'
+		};
+		if (map[f]) return map[f];
+		return 'Category: ' + f;
+	}
+
+	function applyFilters() {
+		var search = searchInput ? searchInput.value.trim().toLowerCase() : '';
+		var filter = filterSelect ? filterSelect.value : 'all';
+
+		var result = eventsData.filter(function (ev) {
+			/* Text search */
+			if (search) {
+				var haystack = (ev.title + ' ' + ev.description + ' ' + ev.category + ' ' + ev.location).toLowerCase();
+				if (haystack.indexOf(search) === -1) return false;
+			}
+			/* Category filter */
+			if (categories.indexOf(filter) !== -1) {
+				return ev.category === filter;
+			}
+			/* Upcoming filter */
+			if (filter === 'upcoming') {
+				return new Date(ev.event_date) >= today;
+			}
+			return true;
+		});
+
+		/* Sort */
+		if (filter === 'oldest') {
+			result.sort(function (a, b) { return a.event_date.localeCompare(b.event_date); });
+		} else if (filter === 'upcoming') {
+			result.sort(function (a, b) { return a.event_date.localeCompare(b.event_date); });
+		} else {
+			/* newest (default) */
+			result.sort(function (a, b) { return b.event_date.localeCompare(a.event_date) || b.id - a.id; });
+		}
+
+		renderGrid(result);
+
+		if (countBadge)  countBadge.textContent  = result.length + ' event(s)';
+		if (labelBadge)  labelBadge.textContent   = getFilterLabel(filter);
+	}
+
+	function renderGrid(events) {
+		if (!grid) return;
+		grid.innerHTML = '';
+
+		if (events.length === 0) {
+			grid.innerHTML =
+				'<div class="col-12">' +
+					'<div class="card border rounded-4 p-4">' +
+						'<h2 class="h5 mb-2">No events found</h2>' +
+						'<p class="text-secondary mb-0">Try changing your search text or filter selection</p>' +
+					'</div>' +
+				'</div>';
+			return;
+		}
+
+		events.forEach(function (ev) {
+			var col = document.createElement('div');
+			col.className = 'col-md-6 col-xl-4';
+			col.innerHTML =
+				'<div class="card h-100 border-0 shadow-sm overflow-hidden">' +
+					'<img src="' + escapeHtml(eventImageUrl(ev.image)) + '" class="card-img-top latest-image" alt="' + escapeHtml(ev.title) + '">' +
+					'<div class="card-body d-flex flex-column">' +
+						'<div class="d-flex flex-wrap gap-2 mb-2">' +
+							'<span class="badge text-bg-secondary">' + escapeHtml(ev.category || 'General') + '</span>' +
+							'<span class="badge text-bg-info">' + formatDate(ev.event_date) + '</span>' +
+						'</div>' +
+						'<h2 class="h5 card-title mb-2">' + escapeHtml(ev.title) + '</h2>' +
+						'<p class="small text-secondary mb-2"><i class="bi bi-geo-alt me-1"></i>' + escapeHtml(ev.location || 'City Venue') + '</p>' +
+						'<p class="card-text text-secondary mb-3">' + escapeHtml(shortText(ev.description, 130)) + '</p>' +
+						'<div class="mt-auto">' +
+							'<a href="event.html?id=' + ev.id + '" class="btn btn-info btn-sm">Details</a>' +
+						'</div>' +
+					'</div>' +
+				'</div>';
+			grid.appendChild(col);
+		});
+	}
+
+	if (applyBtn) applyBtn.addEventListener('click', applyFilters);
+
+	if (resetBtn) resetBtn.addEventListener('click', function () {
+		if (searchInput)  searchInput.value  = '';
+		if (filterSelect) filterSelect.value = 'all';
+		applyFilters();
+	});
+
+	/* Live search on Enter */
+	if (searchInput) searchInput.addEventListener('keydown', function (e) {
+		if (e.key === 'Enter') applyFilters();
+	});
+
+	/* Initial render */
+	applyFilters();
+})();
+</script>
+</body>
+</html>

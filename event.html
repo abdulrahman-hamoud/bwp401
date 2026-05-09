@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Svu City Events - Event Details</title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+	<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top" id="siteNavbar">
+	<div class="container">
+		<a class="navbar-brand" href="index.html">Svu City Events</a>
+		<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+			<span class="navbar-toggler-icon"></span>
+		</button>
+		<div class="collapse navbar-collapse" id="mainNavbar">
+			<ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+				<li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+				<li class="nav-item"><a class="nav-link" href="events.html">Events</a></li>
+				<li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+				<li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+			</ul>
+			<button class="btn btn-outline-light ms-lg-3 theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode" aria-pressed="true">
+				<i class="bi bi-moon-stars-fill me-2" id="themeToggleIcon"></i>
+				<span id="themeToggleText">Dark</span>
+			</button>
+		</div>
+	</div>
+</nav>
+
+<main class="content-wrap">
+	<div class="container">
+
+		<!-- Event detail injected here by JS -->
+		<div id="eventDetailSection"></div>
+
+		<!-- Related events injected here by JS -->
+		<div id="relatedEventsSection"></div>
+
+	</div>
+</main>
+
+<footer class="site-footer border-top mt-auto py-4">
+	<div class="container">
+		<div class="row g-3 align-items-center">
+			<div class="col-md-7 text-light">
+				<h6 class="mb-1">SVU Events Directory</h6>
+				<p class="mb-0 text-secondary">Contact: info@svuevents.com | +963 999 888 777</p>
+			</div>
+			<div class="col-md-5 text-md-end text-secondary">
+				<small>&copy; 2026 SVU Events Directory. All rights reserved</small>
+			</div>
+		</div>
+	</div>
+</footer>
+
+<button type="button" class="btn btn-info scroll-top-btn" id="scrollTopButton" aria-label="Scroll to top" hidden>
+	<i class="bi bi-arrow-up-short" aria-hidden="true"></i>
+</button>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="assets/js/main.js"></script>
+<script>
+/* --- Event detail page --- */
+(function () {
+	var params  = new URLSearchParams(window.location.search);
+	var eventId = parseInt(params.get('id'), 10);
+
+	var detailSection  = document.getElementById('eventDetailSection');
+	var relatedSection = document.getElementById('relatedEventsSection');
+
+	var ev = null;
+	if (eventId) {
+		for (var i = 0; i < eventsData.length; i++) {
+			if (eventsData[i].id === eventId) { ev = eventsData[i]; break; }
+		}
+	}
+
+	if (!ev) {
+		if (detailSection) {
+			detailSection.innerHTML =
+				'<section class="mb-4">' +
+					'<div class="card border rounded-4 p-4">' +
+						'<h1 class="h4 mb-2">Event not found</h1>' +
+						'<p class="text-secondary mb-3">The event you requested does not exist or the link is invalid.</p>' +
+						'<a href="events.html" class="btn btn-info btn-sm">Back to Events</a>' +
+					'</div>' +
+				'</section>';
+		}
+		return;
+	}
+	document.title = 'Svu City Events - ' + ev.title;
+
+	/* Build Google Calendar URL */
+	function pad(n) { return n < 10 ? '0' + n : String(n); }
+	var calStart = ev.event_date.replace(/-/g, '');
+	var dayAfter = new Date(ev.event_date);
+	dayAfter.setDate(dayAfter.getDate() + 1);
+	var calEnd = dayAfter.getFullYear() + pad(dayAfter.getMonth() + 1) + pad(dayAfter.getDate());
+	var calUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+		'&text=' + encodeURIComponent(ev.title) +
+		'&dates=' + calStart + '/' + calEnd +
+		'&details=' + encodeURIComponent(ev.description || '') +
+		'&location=' + encodeURIComponent(ev.location || '');
+
+	var shareUrl = window.location.href;
+
+	/* --- Render event detail --- */
+	if (detailSection) {
+		detailSection.innerHTML =
+			'<section class="mb-4">' +
+				'<div class="card border-0 shadow-sm overflow-hidden">' +
+					'<img src="' + escapeHtml(eventImageUrl(ev.image)) + '" class="card-img-top featured-image" alt="' + escapeHtml(ev.title) + '">' +
+					'<div class="card-body p-4 p-lg-5">' +
+						'<div class="d-flex flex-wrap gap-2 mb-3">' +
+							'<span class="badge text-bg-secondary">' + escapeHtml(ev.category || 'General') + '</span>' +
+							'<span class="badge text-bg-info">' + formatDate(ev.event_date) + '</span>' +
+						'</div>' +
+						'<h1 class="display-6 fw-bold mb-3">' + escapeHtml(ev.title) + '</h1>' +
+						'<p class="mb-2"><i class="bi bi-geo-alt me-2"></i>' + escapeHtml(ev.location || 'City Venue') + '</p>' +
+						'<p class="text-secondary mb-4">' + escapeHtml(ev.description || 'No description available yet.').replace(/\n/g, '<br>') + '</p>' +
+						'<div class="d-flex flex-wrap gap-2">' +
+							'<a href="' + escapeHtml(calUrl) + '" class="btn btn-info" target="_blank" rel="noopener noreferrer">' +
+								'<i class="bi bi-calendar-plus me-2"></i>Add to Calendar' +
+							'</a>' +
+							'<button type="button" class="btn btn-outline-secondary" id="shareEventBtn">' +
+								'<i class="bi bi-share me-2"></i>Share' +
+							'</button>' +
+							'<a href="events.html" class="btn btn-outline-light category-btn">Back to Events</a>' +
+						'</div>' +
+					'</div>' +
+				'</div>' +
+			'</section>';
+
+		/* Share button logic */
+		var shareBtn = document.getElementById('shareEventBtn');
+		if (shareBtn) {
+			shareBtn.addEventListener('click', async function () {
+				if (navigator.share) {
+					try { await navigator.share({ title: ev.title, url: shareUrl }); return; } catch (e) {}
+				}
+				if (navigator.clipboard && navigator.clipboard.writeText) {
+					navigator.clipboard.writeText(shareUrl).then(function () {
+						shareBtn.innerHTML = '<i class="bi bi-check2 me-2"></i>Link Copied';
+						setTimeout(function () { shareBtn.innerHTML = '<i class="bi bi-share me-2"></i>Share'; }, 1800);
+					});
+				} else {
+					window.prompt('Copy this event link:', shareUrl);
+				}
+			});
+		}
+	}
+
+	/* --- Related events (same category, different id) --- */
+	var related = eventsData.filter(function (e) {
+		return e.category === ev.category && e.id !== ev.id;
+	}).slice(0, 3);
+
+	if (relatedSection) {
+		var relatedCards = '';
+		if (related.length > 0) {
+			related.forEach(function (item) {
+				relatedCards +=
+					'<div class="col-md-6 col-lg-4">' +
+						'<div class="card h-100 border-0 shadow-sm overflow-hidden">' +
+							'<img src="' + escapeHtml(eventImageUrl(item.image)) + '" class="card-img-top latest-image" alt="' + escapeHtml(item.title) + '">' +
+							'<div class="card-body d-flex flex-column">' +
+								'<span class="badge text-bg-secondary align-self-start mb-2">' + escapeHtml(item.category || 'General') + '</span>' +
+								'<h3 class="h5 card-title">' + escapeHtml(item.title) + '</h3>' +
+								'<p class="mb-1 small text-secondary"><i class="bi bi-geo-alt me-1"></i>' + escapeHtml(item.location || 'City Venue') + '</p>' +
+								'<p class="mb-3 small text-secondary">' + formatDate(item.event_date) + '</p>' +
+								'<div class="mt-auto">' +
+									'<a href="event.html?id=' + item.id + '" class="btn btn-info btn-sm">Details</a>' +
+								'</div>' +
+							'</div>' +
+						'</div>' +
+					'</div>';
+			});
+		} else {
+			relatedCards = '<div class="col-12"><div class="card border rounded-4 p-4"><p class="text-secondary mb-0">No related events found in this category right now.</p></div></div>';
+		}
+
+		relatedSection.innerHTML =
+			'<section class="mb-4">' +
+				'<div class="d-flex justify-content-between align-items-center mb-3">' +
+					'<h2 class="h4 mb-0">Related Events</h2>' +
+					'<a href="events.html?filter=' + encodeURIComponent(ev.category) + '" class="btn btn-sm btn-outline-info">View Category</a>' +
+				'</div>' +
+				'<div class="row g-4">' + relatedCards + '</div>' +
+			'</section>';
+	}
+})();
+</script>
+</body>
+</html>
